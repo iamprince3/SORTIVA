@@ -1,1 +1,12 @@
-{"name":"warehouse-fleet-studio","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 127.0.0.1 --port 5173 --strictPort","build":"vite build"},"dependencies":{"three":"0.180.0"},"devDependencies":{"vite":"7.1.2"}}
+{
+  "name": "warehouse-fleet-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check control_room/main.js && node --check control_room/industrial-details.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

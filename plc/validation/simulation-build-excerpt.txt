@@ -1,0 +1,44 @@
+Simulator mode explicitly enabled on single project device.
+Device identification: DeviceID(type=4097, Id='0000 000a', Version='3.5.22.50')
+Compiler diagnostics:
+No Offline Help installed
+------ Build started: Application: Device.Sim.Device.Application -------
+SP0007: The published symbol 'System_Ready' has a comment, which has been changed from '' to ' Existing communication interface ' in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Fleet_Data', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Demo_Start', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Demo_Reset', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Active_Robots', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Completed_Robots', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Total_Tasks', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'i', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Task_Manager', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Test_Candidates', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Selected_AMR', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Eligible_AMRs', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Pickup_Distance', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Task_Assignment_OK', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M07_Test_Pass', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'k', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Traffic_A', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Traffic_B', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Traffic_C', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Grid_Current', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Grid_Request_A', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Grid_Request_B', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Grid_Request_C', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M08_Test_A', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M08_Test_B', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M08_Test_C', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M08_Test_Pass', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Battery_A', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Battery_B', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Battery_C', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Battery_D', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'Battery_E', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M09_Test_A', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M09_Test_B', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M09_Test_C', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M09_Test_D', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M09_Test_E', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'M09_Test_Pass', that is available in the corresponding POU/DUT
+SP0004: The Symbol Type 'PLC_PRG' lacks the member 'PLC_Engineering_Ready', that is available in the corresponding POU/DUT

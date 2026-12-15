@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="name desc">
+<title id="name">SORTIVA CODESYS reference architecture</title>
+<desc id="desc">Diagram based on the native CODESYS project tree and extracted Structured Text. The CODESYS reference and Python warehouse simulation run independently.</desc>
+<rect width="1200" height="630" fill="#101b22"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#f0f5fb">
+<text x="68" y="77" font-size="21" letter-spacing="4" fill="#6be0ba">SORTIVA / NATIVE ENGINEERING</text>
+<text x="68" y="134" font-size="43" font-weight="700">CODESYS six-robot reference</text>
+<text x="68" y="180" font-size="22" fill="#b8c6d0">Source-backed diagram • CODESYS V3.5 SP22 Patch 5</text>
+<rect x="68" y="227" width="503" height="302" rx="14" fill="#182832" stroke="#346674"/>
+<rect x="606" y="227" width="526" height="302" rx="14" fill="#182832" stroke="#346674"/>
+<g font-size="21">
+<text x="98" y="269" fill="#6be0ba" font-weight="700">NATIVE PROJECT OBJECT TREE</text>
+<text x="98" y="309">Device → Plc Logic → Application</text>
+<text x="98" y="345">Task Configuration → MainTask → PLC_PRG</text>
+<text x="98" y="381">Communication Manager → OPC UA Server</text>
+<text x="98" y="417">Symbol Set → IEC Symbol Publishing</text>
+<text x="98" y="473" fill="#b8c6d0">No authenticated live link demonstrated.</text>
+<text x="636" y="269" fill="#6be0ba" font-weight="700">SOURCE COMPONENTS</text>
+<text x="636" y="309">E_RobotState / ST_RobotData</text>
+<text x="636" y="345">FB_Robot / FB_TaskManager</text>
+<text x="636" y="381">FB_TrafficManager / FB_BatteryManager</text>
+<text x="636" y="417">PLC_PRG: six instances and three test groups</text>
+<text x="636" y="473" fill="#b8c6d0">M07 task • M08 traffic • M09 battery</text>
+</g>
+<text x="68" y="580" font-size="19" fill="#b8c6d0">Architecture illustration, not a simulator screenshot. Python warehouse control room is independent.</text>
+</g></svg>

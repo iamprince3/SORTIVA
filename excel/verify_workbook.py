@@ -1,5 +1,5 @@
 from pathlib import Path
-import json,io,zipfile,xml.etree.ElementTree as ET
+import csv,json,io,zipfile,xml.etree.ElementTree as ET
 from backend.campus.model import Campus
 from backend.campus.server import export_rows
 from backend.campus.workbook import build_workbook
@@ -9,7 +9,16 @@ r=export_rows(c)
 assert sum(f['dispatched'] for f in r['Facilities']) == 2000
 out=Path('excel')
 out.mkdir(parents=True,exist_ok=True)
-b=build_workbook(r,dict(terminal=c.terminal,running=False,time=c.t,policy='NEAREST'))
+paths=[Path('benchmarks/enhancement/fleet_sweep.csv'),Path('benchmarks/campus/Capacity_Experiments.csv')]
+source=next(path for path in paths if path.is_file())
+scenarios=[]
+with source.open(encoding='utf-8-sig',newline='') as fh:
+ for row in csv.DictReader(fh):
+  aliases={'simulated_s':'elapsed_simulated_s','throughput_h':'throughput_per_active_hour','robot_wh':'robot_battery_wh','process_wh':'process_grid_wh','charge_grid_wh':'charging_grid_wh'}
+  nums=('robots','parcels','dispatched','simulated_s','throughput_h','waiting_robot_s','robot_wh','process_wh','charge_grid_wh')
+  parsed={k:float(row.get(k,row.get(aliases.get(k,'')))) for k in nums}
+  scenarios.append(dict(parsed,policy=row['policy'],status=row['status']))
+b=build_workbook(r,dict(terminal=c.terminal,running=False,time=c.t,policy='NEAREST'),scenarios)
 ns={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 with zipfile.ZipFile(io.BytesIO(b)) as z:
  assert z.testzip() is None
@@ -24,7 +33,6 @@ with zipfile.ZipFile(io.BytesIO(b)) as z:
  assert 'xl/charts/chart1.xml' in z.namelist() and 'xl/styles.xml' in z.namelist()
  assert (ET.fromstring(z.read('docProps/core.xml')).findtext('{http://purl.org/dc/elements/1.1/}creator') or '') == ''
 (out/'SORTIVA_Operations.xlsx').write_bytes(b)
-details={'simulated_seconds':c.t,'terminal':c.terminal,'row_counts':{k:len(v) for k,v in r.items()},'campus_totals':{k:sum(f[k] for f in r['Facilities']) for k in ['robots','received','registered','dispatched','robot_wh','charge_grid_wh','process_wh','recovery_count']}}
+details={'scenario_source':source.as_posix(),'scenario_rows':len(scenarios),'simulated_seconds':c.t,'terminal':c.terminal,'row_counts':{k:len(v) for k,v in r.items()},'campus_totals':{k:sum(f[k] for f in r['Facilities']) for k in ['robots','received','registered','dispatched','robot_wh','charge_grid_wh','process_wh','recovery_count']}}
 (out/'workbook_validation.json').write_text(json.dumps(details,indent=2))
 print(json.dumps(details,indent=2))
-

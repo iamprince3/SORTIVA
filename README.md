@@ -2,100 +2,102 @@
 
 # SORTIVA · Industrial Control Room
 
-**A software-only robotics and logistics research simulator by Prince Kumar.**
+A software-only warehouse robotics and logistics simulator by Prince Kumar. Follow a synthetic parcel from receiving to dispatch, then change the fleet size or allocation policy to see what it does to throughput, waiting and energy.
 
-SORTIVA models independent warehouse operations across a ten-facility campus. It follows synthetic parcels from arrival through receiving, virtual scanning and conveyor movement, storage, retrieval, sortation and dispatch. An interactive Three.js control room exposes individual virtual robots, parcel routing, traffic recovery, energy assumptions and downloadable operational reports.
+**[Engineering manual](docs/engineering-manual.md)** · **[Report (PDF)](docs/SORTIVA_Engineering_Report.pdf)** · **[Visual gallery](media/README.md)** · **[Workbook](excel/SORTIVA_Operations.xlsx)**
 
-[Engineering manual](docs/engineering-manual.md) · [A4 report (PDF)](docs/SORTIVA_Engineering_Report.pdf) · [Technical diagrams](docs/engineering-diagrams.md) · [Automated test evidence](validation/unit-tests.txt) · [Simulation workbook](excel/SORTIVA_Operations.xlsx)
+[![Actual SORTIVA browser runtime showing facility camera positions](media/gifs/control-zones.gif)](media/README.md)
 
-## Runtime preview
-
-![Actual browser recording of the virtual warehouse entrance](media/gifs/entrance.gif)
-
-[Runtime gallery and browser test scope](media/README.md) · [CODESYS reference source and provenance](plc/README.md)
+[Actual robot inspection frame](media/screenshots/16-amr-inspector.png) · [Warehouse overview](media/screenshots/05-warehouse-overview.png) · [Current-report workbook](excel/README.md)
 
 ## Research question
 
-When does adding more robots help, and when does it increase waiting, charging contention or congestion? Compare scenarios at a fixed workload and simulation horizon. Inspect unfinished parcels alongside throughput rather than ranking runs by throughput alone. The site geometry, parcel arrivals, power values and prices are synthetic; they are not measured performance, facility plans or vendor quotes.
-
-## Campus configuration
-
-| Metric | Configuration |
-| --- | --- |
-| Campus envelope | 2,500 acres, conceptual |
-| Facilities | 10 independent warehouses, 500,000 ft² nominal footprint each |
-| Default campus workload | 100 virtual robots and 2,000 virtual parcels in total |
-| Input bounds | 1–30 robots and 1–2,000 parcels per warehouse; 300 robots and 20,000 parcels aggregate |
-| Internal clock and motion grid | 5 s simulation step; 60 × 30 cells, 5.08 m per cell |
-| Scheduler | FIFO or nearest-policy selection |
-
-Configured bounds are not certified production capacity. Robot identities combine a facility ID and a local unit number; ASTER through LYNX cycle as human-readable labels.
+At what point do more robots stop helping? A larger fleet can move more parcels, but it can also spend more time waiting for aisles, storage slots or chargers. SORTIVA compares completed **and incomplete** runs at a common 24-hour horizon. It tracks operating grid electricity separately from battery discharge and reports the electricity incurred per dispatched parcel, not the full cost of operating a real warehouse.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  U["Local operator / Three.js control room"] <-->|"REST commands and WebSocket snapshots"| A["FastAPI, loopback only"]
-  A <--> C["Python campus scheduler"]
-  C --> W["10 independent warehouse simulations"]
-  W --> R["Parcel stages, robot motion, energy and recovery"]
-  A --> E["Current-run Excel and CSV exports"]
-  P["CODESYS supervisory reference"] -.->|"Separate reference; no live bridge"| C
+  U["Operator · Three.js control room"] <-->|REST commands + WebSocket state| A["FastAPI · localhost"]
+  A <--> C["Python campus · 10 independent facilities"]
+  C --> F["Queues, routes, traffic recovery and energy"]
+  A --> E["Current-run Excel and raw CSV export"]
+  P["Native CODESYS supervisory reference"] -.->|Independent; no verified live bridge| C
 ```
 
-The active campus treats state as in-memory and exports snapshots. Historical SQLite-based prototypes are separate; no private or generated databases ship. The PLC reference is separate from the Python runtime and does not provide safety, real equipment I/O or proven authenticated OPC UA integration.
+The Python model uses a 5-second step and a 60 × 30 grid with 5.08 m cells. A deterministic arrival schedule feeds finite-capacity receiving, scanning, conveyor, storage, sort and dispatch stages. The campus envelope is a conceptual 2,500 acres; each of its 10 warehouses is modelled at a nominal 500,000 ft². The renderer shows one selected warehouse, not the entire campus fleet at once.
 
-## Models and operational evidence
+### The math behind the scene
 
-- **Traffic:** BFS distance fields guide nominal routes. The campus uses occupancy-aware movement and temporary detours, with cycle detection and recovery. Same-tick conflicts, holds and incomplete runs are explicit modelling concerns; deadlock freedom is not guaranteed. The earlier single-warehouse comparison includes space-time reservations, a separate implementation from the campus route model.
-- **Energy:** Power integrates over each simulated step as Wh. Battery discharge, grid energy during charging and process loads are different quantities. Supplier prices and tariffs are editable scenario inputs, not market or field measurements.
-- **Control room:** View/select warehouses, inspect individual fleet units, follow a robot or inspect routes, and pause, step, or hold/resume a virtual robot. For verified UI actions and remaining gaps, see the evidence gallery and manual.
-- **Excel:** The current workbook endpoint exports the in-memory run. The included sample workbook comes from a reproducible simulation and retains source rows, financial assumptions and validation metadata.
-
-## Fresh verification
-
-| Scenario | Outcome |
+| Model | What it does |
 | --- | --- |
-| Default campus, NEAREST, 10 robots and 200 parcels per facility | 2,000 / 2,000 dispatched; campus reaches terminal state at 12,565 simulated seconds |
-| WH-01, 30 robots, 2,000 parcels | 2,000 / 2,000 dispatched; 43,970 simulated seconds; 163.748 parcels/simulated hour; 8 recorded recovery movements |
-| WH-01, 10 robots, 2,000 parcels | 1,187 / 2,000 dispatched at the 24-hour cutoff; 49.458 parcels/simulated hour; 5 recorded recovery movements |
+| Allocator | FIFO selects the first eligible idle robot; NEAREST ranks by route distance, then state of charge and ID for ties. |
+| Navigation and traffic | Breadth-first distance fields and occupancy-aware detours guide motion. Conflict checks and circular-wait recovery handle selected grid cases. Universal deadlock freedom is not established. |
+| Energy | Draw in Wh is integrated from simulated power and time. Robot battery draw, charging-grid energy and process-grid energy are tracked separately; only the last two enter grid electricity cost. |
+| Conservation | The checks reconcile parcel stages, unique storage reservations, carried payload mass, dispatch counts and net battery energy with charging efficiency. |
 
-These scenarios are not a field benchmark. The preserved earlier 1,994/2,000 result (83.08 parcels/hour at the 24-hour cutoff) is historical only; the old code was not rerun in a controlled A/B test. See [benchmark artifacts](benchmarks/) for raw records and scope. **67 automated tests passed** in the isolated validation run; that count is for software tests, not native PLC or browser tests.
+See the [manual](docs/engineering-manual.md) for equations, assumptions and SI units.
+
+## Native CODESYS evidence
+
+The [native export and evidence log](plc/README.md) cover the real CODESYS project. [Reconstruction instructions](plc/RECONSTRUCT.md) describe the device tree, types, function blocks and task setup. CODESYS confirmed software-simulation selection on the isolated device, but a clean build and live native runtime were not verified. The PLC work is separate from the Python simulator. This repository does not distribute private native archives, credentials, firmware or vendor binaries.
+
+## Live facility and operator controls
+
+Python owns the state. Changing a hold in the control room changes the simulation, not just the picture. Choose a facility, open its entrance, jump to receiving, storage, sortation, charging or the docks, and inspect a robot. The other four workspaces expose navigation, energy, the campus map and routes. Active conveyor items, occupied racks and sorting queues are drawn from the selected facility's state; the trucks and architecture are illustrative.
+
+Warehouse design references: [Amazon's public fulfillment-center photo tour](https://www.aboutamazon.com/news/operations/amazon-fulfillment-center-photo-tour) and [Three.js instancing documentation](https://threejs.org/docs/pages/InstancedMesh.html). Original procedural geometry; no company identity, assets or endorsement.
+
+## Excel analytics
+
+The [included workbook and validation notes](excel/README.md) cover the executive dashboard, facility and robot analytics, parcel lifecycle, energy, fleet planning, financial assumptions and recovery events. Use **Current Excel report** for your active run. Sample data is simulated. Capital and tariff inputs are editable assumptions, not supplier quotes.
+
+## Controlled experiments and validation
+
+| Robots per facility | FIFO dispatched | NEAREST dispatched |
+| ---: | ---: | ---: |
+| 6 | 729 / 2,000 | 731 / 2,000 |
+| 10 | 1,182 / 2,000 | 1,187 / 2,000 |
+| 15 | 1,670 / 2,000 | 1,676 / 2,000 |
+| 20 | 2,000 / 2,000 | 2,000 / 2,000 |
+| 25 | 2,000 / 2,000 | 2,000 / 2,000 |
+| 30 | 2,000 / 2,000 | 2,000 / 2,000 |
+
+All cases used the same 2,000-parcel input and 24-hour simulation deadline. Under NEAREST, 20 robots completed at 82,295 simulated seconds and 30 completed at 43,970. The smaller fleets reached the deadline with unfinished parcels. Results apply to the tested assumptions and do not establish a universally optimal fleet size or real operating cost.
+
+![Controlled fleet-size throughput as recorded by the simulation](media/research-graphs/01-fleet-throughput.png)
+
+**Maximum input test:** the [completed synthetic run](benchmarks/enhancement/max_campus.json) dispatched 20,000 / 20,000 parcels with 300 virtual robots across 10 independent facilities in 43,970 simulated seconds. It took 75.0 wall seconds with 44.80 MiB peak Python process working set. The [first attempt](benchmarks/enhancement/max_campus_180s_timeout.json) stopped at the 180-second wall budget with 13,410 dispatched. Both outcomes are retained; neither is a capacity guarantee for a different scenario or real facility.
+
+[Reproduce the fleet sweep and maximum campus run](benchmarks/enhancement/README.md). [Browse research charts and data provenance](media/research-graphs/README.md). Earlier results remain in [benchmarks](benchmarks/); they are historical and should not be used for uncontrolled before/after claims.
+
+**110/110 Python tests passed**, with 89% measured backend coverage including branch accounting. [Test evidence](validation/engineering-evidence.md) · [Browser checks](scripts/browser_checks.py) (real operator actions, Excel download and WebSocket reconnection).
 
 ## Run locally
 
-Verified baseline: Python 3.14 and Node.js 24. From the repository root:
+Use Python 3.14 and Node.js 24. The browser UI is served locally by FastAPI; no separate frontend dev server is necessary.
 
 ```powershell
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm ci --prefix frontend
+npm ci --prefix frontend --ignore-scripts
 .\.venv\Scripts\python.exe run_control_room.py
 ```
 
-Open `http://127.0.0.1:8003/`. API reference: `http://127.0.0.1:8003/docs`. Keep this simulator on localhost. On macOS/Linux, use the corresponding `.venv/bin/python` and local Node installation; those operating systems are not part of this release's validation.
+Open [http://127.0.0.1:8003/](http://127.0.0.1:8003/). The API reference is at [http://127.0.0.1:8003/docs](http://127.0.0.1:8003/docs). Keep the simulator on localhost. On Linux use the corresponding `.venv/bin/python`; GitHub Actions runs the automated checks on Linux. The clean Windows setup used the [recorded Python dependencies](validation/dependency-versions.txt) and committed npm lockfile.
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe run_campus_validation.py
-.\.venv\Scripts\python.exe run_sortiva_stress.py
+```text
+python -m unittest discover -s tests -v
+npm --prefix frontend run check
+python -m pip install playwright==1.66.0
+python -m playwright install chromium
+python scripts/browser_checks.py
 ```
 
-The last two commands write synthetic benchmark outputs under the local validation directory. Run them on a working copy if you want to retain the packaged evidence unchanged.
+## Documentation and limits
 
-## Repository map
+[Architecture diagrams](docs/engineering-diagrams.md) · [Engineering audit](validation/enhancement-audit.md) · [Visual evidence](media/README.md) · [Video releases](https://github.com/iamprince3/SORTIVA/releases)
 
-| Directory | Contents |
-| --- | --- |
-| `backend/` | Campus model, API, workbook generator and reference comparison code |
-| `frontend/control_room/` | Local control room and Three.js UI |
-| `plc/` | Separate PLC reference and its verification scope, where included |
-| `docs/` | Operator, architecture and modelling notes plus diagrams |
-| `validation/`, `benchmarks/`, `tests/` | Checks, reproducible scenarios and evidence |
-| `media/`, `excel/` | Genuine screen captures, graphics and workbook |
+SORTIVA is an academic engineering simulator, not a deployed warehouse or a safety system. The grid does not represent continuous vehicle dynamics, turning radii, braking or real separation. No physical hardware validation or authenticated PLC-to-Python bridge is claimed. Energy, cost and workload figures are synthetic. Outcomes apply only to the published scenarios and assumptions.
 
-## Limits and future work
-
-No physical validation, commercial deployment, robot dynamics certification, authenticated PLC-to-Python bridge, or real warehouse integration is claimed. The coarse grid cannot represent traction, turning radii, braking or continuous separation. Campus facilities are independent, and energy and prices are illustrative. Future work: common-horizon traffic comparisons, statistically designed workload sweeps, a verified secure simulator interface, and measured model calibration.
-
-For contribution, citation and usage, see [CONTRIBUTING](CONTRIBUTING.md), [CITATION.cff](CITATION.cff), [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+[Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

@@ -1,4 +1,6 @@
 {
+  "scenario_source": "benchmarks/enhancement/fleet_sweep.csv",
+  "scenario_rows": 12,
   "simulated_seconds": 12565,
   "terminal": "COMPLETE",
   "row_counts": {

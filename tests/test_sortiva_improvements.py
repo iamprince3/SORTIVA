@@ -40,7 +40,7 @@ class ImprovementTests(unittest.TestCase):
         c=Campus(2,3);c.step();rows=export_rows(c);payload=build_workbook(rows,dict(time=c.t,terminal=None,running=False,policy=c.policy))
         with zipfile.ZipFile(io.BytesIO(payload)) as z:
             ns={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'};doc=ET.fromstring(z.read('xl/workbook.xml'))
-            names={x.attrib['name'] for x in doc.findall('.//m:sheet',ns)};self.assertIn('Operations',names);self.assertIn('Recovery_Events',names);self.assertIn('Parcels',names)
+            names={x.attrib['name'] for x in doc.findall('.//m:sheet',ns)};self.assertIn('Executive Dashboard',names);self.assertIn('Recovery Events',names);self.assertIn('Parcel Analytics',names)
             sh=ET.fromstring(z.read('xl/worksheets/sheet1.xml'));formulas={c.attrib['r']:c.find('m:f',ns).text for c in sh.findall('.//m:c',ns) if c.find('m:f',ns) is not None};self.assertIn('B15+B16',formulas['B17']);self.assertIn('B12',formulas['B18'])
     def test_workbook_endpoint(self):
         with TestClient(create_app()) as c:

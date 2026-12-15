@@ -1,15 +1,30 @@
-# Excel report
+# SORTIVA Operations workbook
 
-`SORTIVA_Operations.xlsx` was regenerated from a fresh 10-warehouse, 100-robot, 2,000-parcel NEAREST simulation. Every parcel reached dispatch at 12,565 simulated seconds. See the JSON verification record and `backend/campus/workbook.py`. The live control room also offers a workbook from its current snapshot.
+The sample is regenerated with the same Python exporter as **Export Excel** in the Live Facility. The sample uses a 10-warehouse, 100-robot, 2,000-parcel NEAREST campus run. Use the control-room button to export your current simulation without pausing or advancing it. A live export contains the current snapshot, not the sample's separately reproduced fleet experiments.
 
-| Sheet | Data dictionary |
+| Worksheet | Contents |
 |---|---|
-| Operations | Campus scheduled, received, registered and dispatched parcels; completion and hourly throughput; active fleet; battery draw, charging-grid and process-grid kWh; energy cost; estimated fleet investment; recoveries and wait hours. |
-| Fleet Planning | Changes in campus robot count and capital expense at selected fleet sizes, not throughput predictions. |
-| Facilities | Facility IDs, aggregate counts by dispatch lifecycle, elapsed simulated seconds, throughput per simulated hour, energy Wh and wait/hold durations in simulated seconds. |
-| Robots | Per-facility robot identities and simulated state/route activity, battery and work metrics. |
-| Parcels | Parcel ID, facility, synthetic parcel class and lifecycle results; empty timestamp cells represent stages not yet reached. |
-| Assumptions | Editable electricity tariff (INR/kWh), robot CAPEX assumption (INR), and charging efficiency (fraction). No supplier quotations. |
-| Recovery_Events | Simulated seconds, robot ID, source/target cell and size of detected circular wait. No records in the released campus run. |
+| Executive Dashboard | Campus totals, parcel flow chart, completion, active fleet, throughput, energy and estimated electricity/CAPEX. |
+| Fleet Planning | Six fleet configurations and assumed investment; not a throughput forecast. |
+| Warehouse Operations | Facility snapshots, with occupancy, throughput, wait/hold times, and conflict counters. |
+| Robot Analytics | Individual robot ID, state, SOC, picks/transfers, payload mass, distance, energy and wait/hold times. |
+| Parcel Analytics | Arrival, registration, storage and dispatch timestamps; a blank means the stage was not reached. |
+| Assumptions | Scenario configuration, including editable tariff, robot cost and charging efficiency. Workbook edits do not rerun the simulation. |
+| Recovery Events | Most recent 500 recorded events per facility; no data rows when none occurred. |
+| Energy Intelligence | Stored-battery draw, grid charging, process energy, implied grid kWh per dispatched parcel and estimated refill. |
+| Financial Analysis | Electricity and fleet purchase estimates; excludes labor, building, maintenance, depreciation and taxes. No payback without a cash-flow baseline. |
+| Raw Data | Unmodified per-facility snapshot values. Separate facility, robot, parcel, assumptions and recovery CSVs are available via the runtime raw export. |
+| Scenario Comparison | Controlled experiments where supplied; elapsed-time throughput and unfinished scenarios remain visible. Blank rates for zero denominators. |
+| Data Dictionary | Definitions, units and interpretation. |
 
-The verifier checks workbook ZIP integrity, XML parsing, chart and style parts, lack of macros and external link parts, and cached formulas for counts, throughput and electricity costs. Excel visual rendering and recalculation in Microsoft Excel were not independently exercised here. Open the workbook in Excel for editable assumptions and recalculation.
+Regenerate and verify from the repository root: **python -m excel.verify_workbook**. The verifier checks ZIP integrity, XML parsing, formula caches, charts and styles, and absence of macro or external-link parts. It records the source and number of benchmark rows in **workbook_validation.json**. Values are synthetic, not industrial measurements or supplier quotes.
+
+Native Excel 16.0 opened the 12-sheet workbook and recalculated during a controlled tariff change (₹9 to ₹18/kWh): the unrounded electricity estimate changed from ₹41.825 to ₹83.65 and returned to ₹41.825 after restoration. The following samples are Excel worksheet print renders, not screenshots of Excel's interface.
+
+- [Executive Dashboard](../media/screenshots/excel-executive-dashboard.png)
+- [Fleet Planning](../media/screenshots/excel-fleet-planning.png)
+- [Energy Intelligence](../media/screenshots/excel-energy-intelligence.png)
+- [Financial Analysis](../media/screenshots/excel-financial-analysis.png)
+- [Robot Analytics](../media/screenshots/excel-robot-analytics.png)
+- [Parcel Analytics](../media/screenshots/excel-parcel-analytics.png)
+The native recalculation also preserved the difference between a missing tariff (blank output) and an explicit ₹0/kWh tariff (zero output). Test changes were made on a read-only opened session and never saved into the deliverable.

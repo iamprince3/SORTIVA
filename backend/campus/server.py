@@ -55,8 +55,8 @@ def create_app():
                 await asyncio.sleep(.05)
                 async with lock:
                     if not campus.running:credit=0.;continue
-                    credit+=campus.speed*.05/STEP_S
-                    ticks=min(int(credit),30);credit-=ticks
+                    credit=min(30.,credit+campus.speed*.05/STEP_S)
+                    ticks=int(credit);credit-=ticks
                     for _ in range(ticks):
                         if not campus.running:break
                         campus.step()

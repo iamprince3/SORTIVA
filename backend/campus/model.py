@@ -24,6 +24,12 @@ class Assumptions:
     dock_w: float=600
     sorting_w: float=300
 
+    def __post_init__(self):
+        if not all(isfinite(x) and x>=0 for x in asdict(self).values()):
+            raise ValueError('Assumptions must be finite and nonnegative')
+        if self.capacity_wh<=0 or not 0<self.efficiency<=1:
+            raise ValueError('Battery capacity and charge efficiency out of range')
+
 @dataclass
 class Parcel:
     id: str; mass_kg: int; destination: int; arrival_s: int
@@ -62,17 +68,22 @@ def field_to(goal):
     return d
 
 def route(start,goal,limit=20):
-    if goal is None:return [start]
+    if goal is None or not free(start) or not free(goal):return [start]
     d=field_to(goal); out=[start]
+    if start not in d:return out
     for _ in range(limit):
         if out[-1]==goal:break
-        n=min(neighbors(out[-1]),key=lambda p:(d.get(p,99999),p),default=out[-1]);out.append(n)
+        n=min((p for p in neighbors(out[-1]) if d.get(p,99999)<d[out[-1]]),key=lambda p:(d[p],p),default=None)
+        if n is None:break
+        out.append(n)
     return out
 
 def detour(start,goal,forbidden):
     # A* over current occupancy; a temporarily occupied goal waits or uses a neighbor.
-    if goal in forbidden:return None
-    d=field_to(goal); heap=[(d[start],0,start)]; cost={start:0}; parent={}
+    if not free(start) or not free(goal) or goal in forbidden:return None
+    d=field_to(goal)
+    if start not in d:return None
+    heap=[(d[start],0,start)]; cost={start:0}; parent={}
     while heap:
         _,g,p=heappop(heap)
         if g!=cost[p]:continue
@@ -95,6 +106,7 @@ class Facility:
         self.parcels={f'{self.id}-P-{i+1:05}':Parcel(f'{self.id}-P-{i+1:05}',3+(7*(i+1))%18,i%6,(i//40)*300) for i in range(parcels)}
         self.slots={}; self.last_progress=0; self.stall_s=0; self.conflicts=0; self.blocked=0; self.grid_process_wh=0.; self.peak_storage=0; self.events=[]
         self.inbound=deque(self.parcels.values()); self.queues={s:deque() for s in STAGES[1:]}; self.ready=deque(); self.sort_ready=deque()
+        self.dispatched_count=0
         self.doors_open=False; self.paths={}; self.recovery_count=0; self.cycles_detected=0; self.active_cycles=0; self.recovery_log=deque(maxlen=500)
     def change(self,p,stage,delay=0):
         p.stage=stage; p.ready_s=self.t+delay
@@ -113,7 +125,7 @@ class Facility:
             while q and q[0].ready_s<=self.t and done<cap:
                 p=q.popleft(); self.change(p,new,delay);done+=1
                 if new=='SCANNED':p.registered_s=self.t
-                if new=='DISPATCHED':p.dispatched_s=self.t
+                if new=='DISPATCHED':p.dispatched_s=self.t;self.dispatched_count+=1
             if done:self.grid_process_wh+=power*STEP_S/3600
         q=self.queues['STORED']
         while q and q[0].ready_s<=self.t:self.sort_ready.append(q.popleft())
@@ -227,7 +239,7 @@ class Facility:
             if r.held:r.hold_s+=STEP_S
             if r.state=='CHARGING' and not r.held:
                 stored=min((100-r.soc)*a.capacity_wh/100,a.charger_w*a.efficiency*STEP_S/3600);r.soc+=stored/a.capacity_wh*100;r.grid_wh+=stored/a.efficiency;r.charge_s+=STEP_S
-                if r.soc>=99.999:r.soc=100;r.state='IDLE';r.goal=None;r.charge_requested=False
+                if r.soc>=100-1e-10:r.soc=100;r.state='IDLE';r.goal=None;r.charge_requested=False
             else:
                 p=self.parcels.get(r.parcel);power=a.move_w+a.payload_w_per_kg*(p.mass_kg if p and r.cargo else 0) if r.id in moved else a.idle_w
                 used=min(r.soc*a.capacity_wh/100,power*STEP_S/3600);r.soc=max(0,r.soc-used/a.capacity_wh*100);r.energy_wh+=used
@@ -243,7 +255,15 @@ class Facility:
         rs=[]
         for r in self.robots:
             p=self.parcels.get(r.parcel); v=asdict(r);v.update(payload_kg=p.mass_kg if p and r.cargo else 0,path=(self.paths.get(r.id,[])[:24] if r.goal is not None and self.paths.get(r.id,[]) and self.paths[r.id][0]==r.cell and self.paths[r.id][-1]==r.goal else route(r.cell,r.goal,24)),blocked_next=r.next_cell if r.wait_steps else None);rs.append(v)
-        return dict(**self.stats(),fleet=rs,door_open=self.doors_open,storage=[{'cell':slot,'parcel':pid,'mass_kg':self.parcels[pid].mass_kg} for slot,pid in self.slots.items() if self.parcels[pid].stage in ('STORED','TO_SORT') and not any(r.parcel==pid and r.cargo for r in self.robots)],conveyor_items=[dict(id=p.id,lane=p.destination,progress=max(0,min(1,1-(p.ready_s-self.t)/15))) for p in self.queues['CONVEYOR']],sensors={'receiving':len(self.queues['RECEIVING']),'scanner':len(self.queues['SCANNED']),'conveyor':len(self.queues['CONVEYOR']),'sorting':len(self.queues['SORTING']),'dispatch':len(self.queues['DISPATCH_QUEUE'])})
+        queue_stages={'receiving':'RECEIVING','scanner':'SCANNED','conveyor':'CONVEYOR','sorting':'SORTING','dispatch':'DISPATCH_QUEUE'}
+        lane_counts={name:[0]*len(SORT) for name in queue_stages}
+        samples={'sorting':[],'dispatch':[]}
+        for name,stage in queue_stages.items():
+            for p in self.queues[stage]:
+                lane_counts[name][p.destination]+=1
+                if name in samples and lane_counts[name][p.destination]<=10:
+                    samples[name].append(dict(id=p.id,lane=p.destination,progress=max(0,min(1,1-(p.ready_s-self.t)/10))))
+        return dict(**self.stats(),sorting_items=samples['sorting'],dispatch_items=samples['dispatch'],queue_lane_counts=lane_counts,fleet=rs,door_open=self.doors_open,storage=[{'cell':slot,'parcel':pid,'mass_kg':self.parcels[pid].mass_kg} for slot,pid in self.slots.items() if self.parcels[pid].stage in ('STORED','TO_SORT') and not any(r.parcel==pid and r.cargo for r in self.robots)],conveyor_items=[dict(id=p.id,lane=p.destination,progress=max(0,min(1,1-(p.ready_s-self.t)/15))) for p in self.queues['CONVEYOR']],sensors={'receiving':len(self.queues['RECEIVING']),'scanner':len(self.queues['SCANNED']),'conveyor':len(self.queues['CONVEYOR']),'sorting':len(self.queues['SORTING']),'dispatch':len(self.queues['DISPATCH_QUEUE'])})
 
 class Campus:
     def __init__(self,robots=10,parcels=200,policy='NEAREST',a=None):
@@ -252,8 +272,8 @@ class Campus:
         if self.terminal:return
         self.t+=STEP_S
         for f in self.facilities:
-            if not all(p.stage=='DISPATCHED' for p in f.parcels.values()):f.step()
-        if all(all(p.stage=='DISPATCHED' for p in f.parcels.values()) for f in self.facilities):self.terminal='COMPLETE'
+            if f.dispatched_count<len(f.parcels):f.step()
+        if all(f.dispatched_count==len(f.parcels) for f in self.facilities):self.terminal='COMPLETE'
         elif self.t>=86400:self.terminal='HORIZON REACHED'
         if self.terminal:self.running=False
     def snapshot(self):

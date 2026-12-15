@@ -1,0 +1,34 @@
+{
+  "states_observed": [
+    "conveyor",
+    "storage"
+  ],
+  "final": {
+    "id": "WH-01",
+    "seconds": 1440,
+    "robots": 10,
+    "total": 20,
+    "received": 20,
+    "registered": 20,
+    "dispatched": 20,
+    "stored": 0,
+    "reserved_slots": 0,
+    "peak_slots": 14,
+    "stages": {
+      "DISPATCHED": 20
+    },
+    "throughput_h": 50.0,
+    "robot_wh": 605.3347222222238,
+    "charge_grid_wh": 0.0,
+    "process_wh": 47.22222222222223,
+    "distance_m": 13172.439999999993,
+    "wait_s": 75,
+    "hold_s": 0,
+    "conflicts": 38,
+    "blocked": 15,
+    "stall_s": 0,
+    "recovery_count": 0,
+    "active_cycles": 0,
+    "depleted": 0
+  }
+}

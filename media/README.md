@@ -1,28 +1,78 @@
-# Runtime evidence
+# SORTIVA media evidence
 
-These are actual Microsoft Edge (Chromium) recordings and stills from a separate local copy of the software-only simulator, captured at 1440×900 (stills) and 1280×800 (motion source). This is Python backend and browser visualization evidence, not a native PLC runtime capture or a physical warehouse.
+All browser captures show the running local Python/Three.js simulator. Warehouse scenery is virtual. Native Excel page renders originate from the generated workbook. Benchmark graphics, if present, are derived from recorded simulation logs. None of these show physical deployment.
 
-## Screenshots
+## Runtime captures (1920 × 1080)
 
-| Capture | Live demonstration |
+| Capture | What was observed |
 |---|---|
-| [Live Facility](screenshots/01-live-facility.png) | Initial virtual warehouse view |
-| [Campus mapping](screenshots/02-campus-map.png) | Conceptual parcel of land and warehouse layout |
-| [Fleet energy](screenshots/03-fleet-energy.png) | Simulated states of charge; not physical readings |
-| [Robot navigation](screenshots/04-robot-navigation.png) | Navigation controls for a virtual robot |
-| [Route view](screenshots/05-route-view.png) | Route display and legend |
-| [Entrance](screenshots/06-entrance.png) | Entrance camera sequence, with interior visible at capture |
-| [Interior](screenshots/07-interior.png) | Internal view after using the entrance action |
-| [Scenario settings](screenshots/08-scenario-settings.png) | Editable robot, parcel, policy, and cost assumptions |
-| [Running simulation](screenshots/09-live-running.png) | Facility view captured during the run/pause interaction (see controls for state) |
+| [01 warehouse exterior](screenshots/01-warehouse-exterior.png) | Exterior view of virtual facility WH-01 |
+| [02 door opening](screenshots/02-door-opening.png) | Door-opening transition after operator command |
+| [03 interior arrival](screenshots/03-interior-arrival.png) | Interior after the simulated entrance and camera transition |
+| [04 first person](screenshots/04-first-person.png) | Walk mode with keyboard guidance visible |
+| [05 warehouse overview](screenshots/05-warehouse-overview.png) | Elevated overview of the virtual facility layout |
+| [06 receiving](screenshots/06-receiving.png) | Inbound receiving camera in the virtual facility |
+| [07 storage](screenshots/07-storage.png) | Storage racks camera in the virtual facility |
+| [08 sortation](screenshots/08-sortation.png) | Destination sortation camera in the virtual facility |
+| [09 charging](screenshots/09-charging.png) | Charging stations camera in the virtual facility |
+| [10 docks](screenshots/10-docks.png) | Loading docks camera in the virtual facility |
+| [12 campus overview](screenshots/12-campus-overview.png) | Ten-warehouse conceptual campus map |
+| [13 warehouse selection](screenshots/13-warehouse-selection.png) | WH-04 selected through the virtual campus facility selector |
+| [14 scenario settings](screenshots/14-scenario-settings.png) | Editable per-facility workload, fleet, dispatch policy, and costs |
+| [15 live running](screenshots/15-live-running.png) | Simulation visibly RUNNING; UI state assertion passed before capture |
+| [16 amr inspector](screenshots/16-amr-inspector.png) | Selected virtual AMR identity and telemetry in the inspector |
+| [17 amr hold](screenshots/17-amr-hold.png) | Individual robot hold; backend state independently confirms held flag |
+| [18 amr resume](screenshots/18-amr-resume.png) | Individual virtual robot resumed, with hold flag cleared |
+| [19 amr follow](screenshots/19-amr-follow.png) | Follow camera control was invoked; this frame is not by itself proof of tracking during motion. |
+| [20 route overlay](screenshots/20-route-overlay.png) | Route workspace and its state legend |
+| [21 navigation plan](screenshots/21-navigation-plan.png) | Plan camera positioning in the navigation workspace |
+| [22 fleet energy](screenshots/22-fleet-energy.png) | Computed SOC for each virtual robot in the selected facility |
+| [24 conveyor work](screenshots/24-conveyor-work.png) | Receiving camera taken during a Python state sample with conveyor items; image is not proof of parcel transfer. |
+| [25 storage occupied](screenshots/25-storage-occupied.png) | Storage camera during an inventory-positive Python sample; refer to lifecycle evidence for the software state, not the image alone. |
 
-## GIF excerpts
+The [browser QA result](validation/browser-qa.json) had no page errors or HTTP-error responses. The [20-parcel lifecycle run](validation/small-lifecycle-run.json) observed conveyor and storage states and finished with 20/20 dispatched; the visual run did not capture individual charging, sort and dispatch transitions.
 
-[Entrance](gifs/entrance.gif) · [Campus](gifs/map.gif) · [Route](gifs/route.gif) · [Energy](gifs/energy.gif) · [Robot navigation](gifs/robot-navigation.gif).
+## Excel page renders
 
-Robot movement and all operational values are simulated. Footage documents UI actions, not independent measurement of fleet throughput, safety, or cost.
+- [excel energy intelligence](screenshots/excel-energy-intelligence.png)
+- [excel executive dashboard](screenshots/excel-executive-dashboard.png)
+- [excel financial analysis](screenshots/excel-financial-analysis.png)
+- [excel fleet planning](screenshots/excel-fleet-planning.png)
+- [excel parcel analytics](screenshots/excel-parcel-analytics.png)
+- [excel robot analytics](screenshots/excel-robot-analytics.png)
 
+## Video
 
-## Release videos
+See the repository Releases for the downloadable documentary and short demonstrations. Motion clips document the local simulator only; no native CODESYS, supplier or industrial-site recording is implied.
 
-The [Engineering Evidence release](https://github.com/iamprince3/SORTIVA/releases/tag/engineering-evidence) contains the 5-minute annotated documentary, 60-second engineering showcase and 30-second runtime preview. They are silent. They use genuine browser footage and labeled stills. No native PLC recording, standalone recovery benchmark recording or physical commissioning footage is represented.
+## Animated browser demonstrations
+
+960 × 540 captures rendered at 12 fps from actual UI recordings. Durations depend on the operation. The lifecycle clip shows camera views during the scenario; it is not evidence of every individual parcel transition.
+
+| GIF | Visible interaction | Seconds |
+|---|---|---:|
+| [campus](gifs/control-campus.gif) | Campus map and virtual facility selection | 9.00 |
+| [entrance](gifs/control-entrance.gif) | Closed entrance, door opening and interior transition | 9.00 |
+| [lifecycle](gifs/control-lifecycle.gif) | Receiving and storage camera views during the parcel scenario | 7.58 |
+| [navigation](gifs/control-navigation.gif) | AMR detail to plan-view transition | 3.75 |
+| [robot control](gifs/control-robot-control.gif) | Virtual AMR inspection and hold/resume interaction | 8.16 |
+| [running](gifs/control-running.gif) | Run toggle and advancing simulated clock | 9.00 |
+| [walk](gifs/control-walk.gif) | First-person warehouse camera traversal | 9.00 |
+| [zones](gifs/control-zones.gif) | Overview to receiving-zone camera transition | 9.00 |
+
+## Release video inventory
+
+All eight assets are 1920 × 1080, H.264, 24 fps and silent with on-screen captions. Documentary and showcases combine real footage with clearly framed evidence stills.
+
+| Asset | Duration |
+|---|---:|
+| Engineering documentary | 5:15 |
+| Engineering showcase | 1:00 |
+| Product teaser | 0:30 |
+| Interactive warehouse walkthrough | 0:45 |
+| Robot control | 0:20 |
+| Excel analytics (native worksheet renders) | 0:56 |
+| Traffic recovery evidence (archived simulator log) | 0:36 |
+| Mathematical simulation explainer | 0:36 |
+
+No native CODESYS recording, physical installation footage, or continuous circular-waiting recovery animation is included.
