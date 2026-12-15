@@ -1,0 +1,21 @@
+{
+  "simulated_seconds": 12565,
+  "terminal": "COMPLETE",
+  "row_counts": {
+    "Facilities": 10,
+    "Robots": 100,
+    "Parcels": 2000,
+    "Assumptions": 1,
+    "Recovery_Events": 0
+  },
+  "campus_totals": {
+    "robots": 100,
+    "received": 2000,
+    "registered": 2000,
+    "dispatched": 2000,
+    "robot_wh": 56767.583333332965,
+    "charge_grid_wh": 0.0,
+    "process_wh": 4647.222222222218,
+    "recovery_count": 0
+  }
+}

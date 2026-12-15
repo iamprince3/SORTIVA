@@ -1,0 +1,20 @@
+Project Settings
+Device
+  Plc Logic
+    Application
+      Library Manager
+      PLC_PRG
+      Task Configuration
+        MainTask
+          PLC_PRG
+      Communication Manager
+        OPC UA Server
+          Symbol Set
+          IEC Symbol Publishing
+      E_RobotState
+      ST_RobotData
+      FB_Robot
+      FB_TaskManager
+      FB_TrafficManager
+      FB_BatteryManager
+__VisualizationStyle

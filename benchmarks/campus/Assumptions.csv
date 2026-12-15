@@ -1,0 +1,2 @@
+﻿robot_cost_inr,electricity_inr_kwh,capacity_wh,charger_w,efficiency,idle_w,move_w,payload_w_per_kg,scanner_w,conveyor_w,dock_w,sorting_w
+1500000,9.0,3000,800,0.9,35,150,3,100,1200,600,300

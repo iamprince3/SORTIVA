@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use SORTIVA in research or teaching, cite this repository and the specific commit."
+title: "SORTIVA: Industrial Control Room"
+type: software
+authors:
+  - given-names: Prince
+    family-names: Kumar
+repository-code: "https://github.com/iamprince3/SORTIVA"

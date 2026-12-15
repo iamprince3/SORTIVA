@@ -1,0 +1,14 @@
+{
+  "terminal": "COMPLETE",
+  "campus_time_s": 12565,
+  "facilities": 10,
+  "fleet": 100,
+  "received": 2000,
+  "registered": 2000,
+  "dispatched": 2000,
+  "robot_energy_wh": 56767.583333332965,
+  "charge_grid_wh": 0.0,
+  "process_energy_wh": 4647.222222222218,
+  "waiting_robot_s": 2750,
+  "execution_wall_s": 37.584493599999405
+}

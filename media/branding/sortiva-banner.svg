@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 235" role="img" aria-label="SORTIVA Industrial Control Room">
+<rect width="1100" height="235" rx="18" fill="#0f2022"/>
+<path d="M799 52h225v125H799zM815 76h193m-193 26h193m-193 26h193m-193 26h193m-169-86v93m34-93v93m34-93v93m34-93v93m34-93v93" stroke="#416b64" fill="none"/>
+<path d="M819 154h54v-50h68V78h65" stroke="#a7e0cf" stroke-width="4" fill="none"/><circle cx="941" cy="104" r="7" fill="#e8b56b"/>
+<text x="58" y="53" fill="#a7e0cf" letter-spacing="4" font-size="14" font-family="sans-serif">WAREHOUSE ROBOTICS RESEARCH</text><text x="54" y="128" fill="#f8f4e8" font-size="72" font-weight="700" font-family="sans-serif">SORTIVA</text><text x="58" y="172" fill="#a7e0cf" font-size="24" font-family="sans-serif">Industrial Control Room</text>
+</svg>
