@@ -6,7 +6,9 @@ A software-only warehouse robotics and logistics simulator by Prince Kumar. Foll
 
 **[Engineering manual](docs/engineering-manual.md)** · **[Report (PDF)](docs/SORTIVA_Engineering_Report.pdf)** · **[Visual gallery](media/README.md)** · **[Workbook](excel/SORTIVA_Operations.xlsx)**
 
-[![Actual SORTIVA browser runtime showing facility camera positions](media/gifs/control-zones.gif)](media/README.md)
+[![Recorded SORTIVA browser runtime showing robot controls](media/gifs/control-robot-control.gif)](media/README.md)
+
+**[Project case study](docs/CASE_STUDY.md) · [Original clips and galleries](media/README.md) · [Downloadable recordings](https://github.com/iamprince3/SORTIVA/releases) · [Run locally](#run-locally)**
 
 [Actual robot inspection frame](media/screenshots/16-amr-inspector.png) · [Warehouse overview](media/screenshots/05-warehouse-overview.png) · [Current-report workbook](excel/README.md)
 
